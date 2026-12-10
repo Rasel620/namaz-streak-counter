@@ -7,8 +7,10 @@ import {
   fullDateLabel,
   localToday,
   longDateLabel,
+  milestoneInfo,
   monthLabel,
 } from "./streak";
+import { hadithForDate } from "./hadith";
 
 const STORAGE_KEY = "namaz-streak-counter:markedDates";
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -50,6 +52,14 @@ function Check() {
   );
 }
 
+function Star({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+      <path d="M12 2.5 14.9 8.8 21.5 9.7 16.7 14.4 18 21 12 17.7 6 21 7.3 14.4 2.5 9.7 9.1 8.8 12 2.5Z" />
+    </svg>
+  );
+}
+
 function Chevron({ direction }: { direction: "left" | "right" }) {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none">
@@ -77,6 +87,11 @@ export default function App() {
   }, [marked]);
 
   const data = useMemo(() => computeState(marked, today), [marked, today]);
+  const milestone = useMemo(
+    () => milestoneInfo(data.currentStreak, data.todayMarked),
+    [data.currentStreak, data.todayMarked],
+  );
+  const hadith = useMemo(() => hadithForDate(today), [today]);
 
   const setDay = (date: string, isMarked: boolean) => {
     setMarked((prev) => {
@@ -136,7 +151,58 @@ export default function App() {
           <p className="mt-4 min-h-6 text-base" role="status">
             {statusLine}
           </p>
+
+          {/* Earned milestone badge */}
+          {milestone.earned ? (
+            <div className="mt-3 flex justify-center">
+              <span className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--gold)] px-4 py-2 text-sm font-bold text-[var(--gold-soft)]">
+                <Star /> {milestone.earned.label}
+              </span>
+            </div>
+          ) : null}
+
+          {/* Progress to the next milestone */}
+          {milestone.next ? (
+            <div className="mx-auto mt-4 max-w-60">
+              <p className="text-center text-sm text-[var(--panel-dim)]">
+                {bn(milestone.next.days)} দিনের milestone-এ আর{" "}
+                {bn(milestone.daysToNext)} দিন বাকি
+              </p>
+              <div
+                className="mt-2 h-2 overflow-hidden rounded-full bg-white/20"
+                role="progressbar"
+                aria-valuenow={Math.round(milestone.progress * 100)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label="পরের milestone-এর অগ্রগতি"
+              >
+                <div
+                  className="h-full rounded-full bg-[var(--gold)]"
+                  style={{ width: `${Math.round(milestone.progress * 100)}%` }}
+                />
+              </div>
+            </div>
+          ) : null}
         </section>
+
+        {/* Milestone celebration — only when today was marked and the streak just hit 7 / 30 / 100 */}
+        {milestone.justHit && milestone.earned ? (
+          <div
+            key={data.currentStreak}
+            className="celebrate-pop w-full rounded-3xl border-2 border-[var(--gold)] bg-[var(--gold-soft)]/25 px-6 py-5 text-center"
+            role="status"
+          >
+            <div className="flex justify-center text-[var(--gold)]">
+              <Star size={28} />
+            </div>
+            <p className="mt-1 text-xl font-bold">
+              মাশাআল্লাহ! {bn(milestone.earned.days)} দিনের streak!
+            </p>
+            <p className="mt-1 text-base text-[var(--dim)]">
+              {milestone.earned.label} পূর্ণ হলো — এভাবেই চালিয়ে যান
+            </p>
+          </div>
+        ) : null}
 
         <p className="text-base text-[var(--dim)]">
           Best streak{" "}
@@ -170,6 +236,20 @@ export default function App() {
             </button>
           )}
         </div>
+
+        {/* Today's hadith — rotates daily, gold highlight once today is marked */}
+        <section
+          aria-label="আজকের হাদিস"
+          className={`w-full rounded-3xl border bg-[var(--surface)] px-5 py-4 ${
+            data.todayMarked
+              ? "border-[var(--gold)] ring-1 ring-[var(--gold)]"
+              : "border-[var(--border)]"
+          }`}
+        >
+          <h2 className="text-base font-bold">আজকের হাদিস</h2>
+          <p className="mt-2 text-base leading-7">{hadith.text}</p>
+          <p className="mt-3 text-sm text-[var(--dim)]">— {hadith.source}</p>
+        </section>
 
         {/* Calendar: tap any day to change it */}
         <section aria-label="ক্যালেন্ডার" className="w-full">

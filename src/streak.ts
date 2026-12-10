@@ -73,6 +73,48 @@ function dateOf(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10);
 }
 
+export interface Milestone {
+  days: number;
+  label: string;
+}
+
+export const MILESTONES: Milestone[] = [
+  { days: 7, label: "এক সপ্তাহের streak" },
+  { days: 30, label: "এক মাসের streak" },
+  { days: 100, label: "শত দিনের streak" },
+];
+
+export interface MilestoneInfo {
+  /** Highest milestone already earned, or null below 7 days. */
+  earned: Milestone | null;
+  /** Next milestone to reach, or null when all are earned. */
+  next: Milestone | null;
+  /** Days left to the next milestone (0 when all are earned). */
+  daysToNext: number;
+  /** Progress from the previous milestone to the next, 0..1. */
+  progress: number;
+  /** True only when today is marked and the streak exactly hits a milestone. */
+  justHit: boolean;
+}
+
+export function milestoneInfo(currentStreak: number, todayMarked: boolean): MilestoneInfo {
+  let earned: Milestone | null = null;
+  let next: Milestone | null = null;
+  for (const m of MILESTONES) {
+    if (currentStreak >= m.days) earned = m;
+    else if (next === null) next = m;
+  }
+  const prevDays = earned?.days ?? 0;
+  const daysToNext = next === null ? 0 : next.days - currentStreak;
+  const progress =
+    next === null
+      ? 1
+      : Math.min(1, Math.max(0, (currentStreak - prevDays) / (next.days - prevDays)));
+  const justHit =
+    todayMarked && MILESTONES.some((m) => m.days === currentStreak);
+  return { earned, next, daysToNext, progress, justHit };
+}
+
 export interface StreakState {
   today: string;
   yesterday: string;
