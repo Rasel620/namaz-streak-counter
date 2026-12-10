@@ -37,6 +37,7 @@
   --panel-dim: #b9cec2;
   --gold: #c9a227;
   --gold-soft: #e7cf7a;
+  --toggle-off: #cbd5d1;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -53,6 +54,7 @@
     --panel-dim: #a9c6b6;
     --gold: #d4af37;
     --gold-soft: #ecd27e;
+    --toggle-off: #33463d;
   }
 }
 

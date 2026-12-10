@@ -102,14 +102,6 @@ export default function App() {
     });
   };
 
-  const statusLine = data.todayMarked
-    ? "আজকের ৫ ওয়াক্ত হয়ে গেছে"
-    : data.currentStreak > 0
-      ? "আজ পড়লেই streak বাড়বে"
-      : data.totalDays > 0
-        ? "আজ থেকে আবার শুরু করুন"
-        : "আজ থেকে streak শুরু করুন";
-
   const moveMonth = (delta: number) =>
     setView(({ year, month }) => {
       const next = new Date(year, month + delta, 1);
@@ -148,9 +140,6 @@ export default function App() {
             </span>
             <span className="mt-1 text-base text-[var(--panel-dim)]">দিন</span>
           </div>
-          <p className="mt-4 min-h-6 text-base" role="status">
-            {statusLine}
-          </p>
 
           {/* Earned milestone badge */}
           {milestone.earned ? (
@@ -211,31 +200,42 @@ export default function App() {
           </span>
         </p>
 
-        {/* Today's yes */}
-        <div className="flex w-full flex-col items-center gap-1">
-          {data.todayMarked ? (
-            <>
-              <p className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[var(--panel)] text-lg font-bold text-[var(--panel-text)]">
-                <Check /> হ্যাঁ, আজ পড়েছি
-              </p>
-              <button
-                type="button"
-                onClick={() => setDay(data.today, false)}
-                className="px-4 py-2 text-sm text-[var(--dim)] underline underline-offset-4"
-              >
-                ভুল হয়েছে, বাতিল করুন
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setDay(data.today, true)}
-              className="h-14 w-full rounded-full bg-[var(--gold)] text-lg font-bold text-[#0b3d2e] shadow"
+        {/* Today — one big toggle switch */}
+        <button
+          type="button"
+          role="switch"
+          aria-checked={data.todayMarked}
+          aria-label="আজ ৫ ওয়াক্ত পড়েছি"
+          onClick={() => setDay(data.today, !data.todayMarked)}
+          className="flex min-h-16 w-full items-center justify-between gap-4 rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-5 py-3 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)]"
+        >
+          <span className="text-left">
+            <span className="block text-lg font-bold leading-7">
+              আজ ৫ ওয়াক্ত পড়েছি
+            </span>
+            <span
+              className={`block text-sm leading-5 ${
+                data.todayMarked
+                  ? "font-bold text-[#16a34a]"
+                  : "text-[var(--dim)]"
+              }`}
             >
-              হ্যাঁ, আজ ৫ ওয়াক্ত পড়েছি
-            </button>
-          )}
-        </div>
+              {data.todayMarked ? "হ্যাঁ, আজ পড়েছি" : "এখনো হয়নি"}
+            </span>
+          </span>
+          <span
+            aria-hidden="true"
+            className={`flex h-12 w-[88px] shrink-0 items-center rounded-full p-1 transition-colors duration-300 ${
+              data.todayMarked ? "bg-[#22c55e]" : "bg-[var(--toggle-off)]"
+            }`}
+          >
+            <span
+              className={`block size-10 rounded-full bg-white shadow-md transition-transform duration-300 ease-in-out ${
+                data.todayMarked ? "translate-x-10" : "translate-x-0"
+              }`}
+            />
+          </span>
+        </button>
 
         {/* Today's hadith — rotates daily, gold highlight once today is marked */}
         <section
@@ -335,10 +335,6 @@ export default function App() {
               );
             })}
           </div>
-
-          <p className="mt-3 text-center text-sm text-[var(--dim)]">
-            যেকোনো দিনে ট্যাপ করলেই সেই দিনের অবস্থা বদলে যাবে
-          </p>
         </section>
       </main>
     </div>
