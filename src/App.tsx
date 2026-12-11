@@ -240,7 +240,7 @@ export default function App() {
           }`}
         >
           <h2 className="text-[13px] font-bold">আজকের হাদিস</h2>
-          <p className="hadith-text mt-1 line-clamp-3 text-[13px] leading-[19px]">{hadith.text}</p>
+          <p className="hadith-text mt-1 text-[13px] leading-[19px]">{hadith.text}</p>
           <p className="mt-1 text-xs text-[var(--dim)]">— {hadith.source}</p>
         </section>
 
