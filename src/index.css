@@ -99,3 +99,23 @@
     min-height: 2rem;
   }
 }
+
+/* One-screen fit: on short phones shrink the streak circle, gaps and the
+   hadith text further, so the whole app still fits without scrolling.
+   Unlayered rules win over Tailwind utilities; !important keeps them
+   winning over the size-[...] / gap-2 / line-clamp-3 utilities. */
+@media (max-height: 700px) {
+  .streak-circle {
+    width: 92px !important;
+    height: 92px !important;
+  }
+  .streak-num {
+    font-size: 34px !important;
+  }
+  .fit-gaps {
+    gap: 6px !important;
+  }
+  .hadith-text {
+    -webkit-line-clamp: 2 !important;
+  }
+}
